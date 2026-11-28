@@ -7,6 +7,7 @@ import urllib.request
 from pathlib import Path
 
 DEFAULT_URL = "https://huggingface.co/datasets/arbml/CIDAR/resolve/main/data/train-00000-of-00001-b2881e1b9f14c3b1.parquet"
+EXPECTED_SOURCE_SHA256 = "e8f6c72e88f0039d1da1d078fe39daf285c99e5e8644c0bf4d7367c899362729"
 
 
 def sha256_file(path):
@@ -36,6 +37,12 @@ def main():
             raise SystemExit(f"CIDAR parquet not found: {source}")
         print(f"Downloading CIDAR from {args.url}", flush=True)
         urllib.request.urlretrieve(args.url, source)
+
+    source_hash = sha256_file(source)
+    if source_hash != EXPECTED_SOURCE_SHA256:
+        raise SystemExit(
+            f"CIDAR source checksum mismatch: expected {EXPECTED_SOURCE_SHA256}, got {source_hash}"
+        )
 
     try:
         import pyarrow.parquet as parquet
