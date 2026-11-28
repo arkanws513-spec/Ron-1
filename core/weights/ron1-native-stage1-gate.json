@@ -1,0 +1,38 @@
+{
+  "model": "Ron-1 Native Core",
+  "architecture": "ron1_decoder_transformer",
+  "version": "0.1.0",
+  "checkpoint": "core/weights/ron1-native-stage1-gate.pt",
+  "status": "experimental_not_promoted",
+  "trained_steps": 1500,
+  "parameters": 723584,
+  "machine": "GATE-PC",
+  "device": "cpu",
+  "checkpoint_bytes": 2907453,
+  "checkpoint_sha256": "7316B05CABE76EE14BB6A39C7F13917078B1C8AD17BBB217763A5788B6C2D6EB",
+  "optimizer_state_included": false,
+  "dataset": {
+    "name": "arbml/CIDAR",
+    "license": "Apache-2.0",
+    "total_examples": 10000,
+    "train_examples": 9000,
+    "validation_examples": 1000,
+    "split_seed": 1701,
+    "train_sha256": "7fbc05139f0b29eea0fc76c8a060fd4021d362a02a2937400d8e311c5c8623ff",
+    "validation_sha256": "3ce02425acf1e0e43d5919b1aa3ae2d77245d81c2d48b487316a07dc8dfe414c"
+  },
+  "validation": {
+    "metric": "byte-level next-token NLL",
+    "windows": 100,
+    "tokens": 25600,
+    "seed_nll": 5.588888664245605,
+    "stage1_nll": 1.2608777117729186,
+    "seed_perplexity": 267.4382408212391,
+    "stage1_perplexity": 3.5285171496602277
+  },
+  "generation_smoke_test": {
+    "status": "failed_quality",
+    "note": "Arabic generation repeated malformed fragments; lower byte-level validation loss is not proof of conversational quality."
+  },
+  "next_step": "Continue from this checkpoint on KAMAL-PC, then evaluate again. Preserve the immutable initial checkpoint."
+}
