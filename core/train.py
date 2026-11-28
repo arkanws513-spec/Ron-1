@@ -14,7 +14,14 @@ from ron1_core import ByteTokenizer, Ron1Core, load_config, parameter_count
 
 def read_corpus(path):
     path = Path(path)
-    files = sorted(path.rglob("*.txt")) if path.is_dir() else [path]
+    if path.is_dir():
+        preferred = path / "train.txt"
+        files = [preferred] if preferred.is_file() else sorted(
+            file for file in path.rglob("*.txt")
+            if not any(part.lower() in {"validation", "valid", "test"} for part in file.parts)
+        )
+    else:
+        files = [path]
     ids = []
     tok = ByteTokenizer()
     for file in files:
