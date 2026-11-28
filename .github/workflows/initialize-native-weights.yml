@@ -1,0 +1,67 @@
+name: Initialize Ron-1 native seed weights
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/initialize-native-weights.yml"
+      - "core/initialize.py"
+      - "core/ron1_core.py"
+      - "core/config.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ron1-native-seed-weights
+  cancel-in-progress: false
+
+jobs:
+  initialize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout Ron-1
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install PyTorch
+        run: python -m pip install --upgrade pip torch
+      - name: Initialize original native weights
+        run: python core/initialize.py --output core/weights/ron1-native-initial.pt
+      - name: Verify checkpoint
+        run: |
+          python - <<'PY'
+          import torch
+          p = "core/weights/ron1-native-initial.pt"
+          ck = torch.load(p, map_location="cpu", weights_only=False)
+          assert ck.get("format") == "ron1-native-state-dict-v1"
+          assert ck.get("trained") is False
+          assert ck.get("step") == 0
+          print("Verified original seed checkpoint; parameters:", sum(v.numel() for v in ck["state_dict"].values()))
+          PY
+      - name: Commit seed weights to GitHub
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f core/weights/ron1-native-initial.pt
+          if git diff --cached --quiet; then
+            echo "Seed checkpoint is already current."
+          else
+            git commit -m "Add original Ron-1 native seed weights"
+            git push origin HEAD:main
+          fi
+      - name: Preserve a downloadable initialization artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ron1-native-initial-weights
+          path: core/weights/ron1-native-initial.pt
+          retention-days: 90
