@@ -4,20 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       steps:
-        description: "Training steps (small bootstrap run; increase only after reviewing runtime)"
+        description: "Training steps for a manually requested GitHub Actions experiment"
         required: true
         default: "1200"
         type: string
-  push:
-    branches:
-      - main
-      - "ron1/native-core-interface-20261010"
-    paths:
-      - "scripts/build_arabic_seed_corpus.py"
-      - "core/ron1_core.py"
-      - "core/train.py"
-      - "core/config.json"
-      - ".github/workflows/train-native.yml"
 
 permissions:
   contents: read
